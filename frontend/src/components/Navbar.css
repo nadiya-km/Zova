@@ -1,0 +1,202 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 16px;
+  background-color: var(--header-bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.avatar-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo-link {
+  margin-left: 12px;
+  gap: 6px;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 20px;
+  background-color: var(--accent-color);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-triangle {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid white;
+  margin-left: 2px;
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  max-width: 720px;
+}
+
+.search-form {
+  display: flex;
+  flex: 1;
+  height: 40px;
+}
+
+.search-input-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  position: relative;
+  background-color: var(--search-bg);
+  border: 1px solid var(--search-border);
+  border-right: none;
+  border-radius: 20px 0 0 20px;
+  padding: 0 16px;
+  transition: all 0.2s;
+}
+
+.search-input-container:focus-within {
+  border-color: #1c62b9; /* Zova focus blue */
+  background-color: var(--search-bg-focused);
+}
+
+.search-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-color);
+  font-size: 16px;
+  outline: none;
+}
+
+.search-shortcut {
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.search-btn {
+  width: 64px;
+  background-color: #222;
+  border: 1px solid var(--search-border);
+  border-radius: 0 20px 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.search-btn:hover {
+  background-color: #303030;
+}
+
+.mic-btn {
+  background-color: #181818;
+}
+
+.mic-btn:hover {
+  background-color: #303030;
+}
+
+
+
+.sign-in-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #3ea6ff;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.sign-in-btn:hover {
+  background-color: rgba(62, 166, 255, 0.1);
+  border-color: #3ea6ff;
+}
+
+.bg-gradient {
+  background: linear-gradient(135deg, #ff007f, #7f00ff);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .menu-btn {
+    display: none;
+  }
+  .nav-left, .nav-right {
+    min-width: auto;
+  }
+  .mic-btn {
+    display: none;
+  }
+  .sign-in-btn span {
+    display: none; /* Hide 'Sign in' text, keep icon */
+  }
+  .sign-in-btn {
+    padding: 6px;
+    border-radius: 50%;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-input-container {
+    display: none;
+  }
+  .search-form {
+    justify-content: flex-end;
+  }
+  .search-btn {
+    width: 40px;
+    border-radius: 50%;
+    background-color: transparent;
+    border: none;
+  }
+  .logo-text {
+    display: none; /* Just show the Zova play icon to save space */
+  }
+  .nav-center {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

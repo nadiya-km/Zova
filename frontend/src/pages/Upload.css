@@ -1,0 +1,119 @@
+.upload-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - var(--header-height) - 48px);
+  padding: 24px;
+}
+
+.upload-container {
+  background-color: var(--header-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+}
+
+.upload-title {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 20px;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.dropzone-icon-container {
+  width: 136px;
+  height: 136px;
+  background-color: #181818;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.dropzone h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.dropzone p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.select-files-btn {
+  background-color: #3ea6ff;
+  color: #0f0f0f;
+  border-radius: 2px;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+}
+
+.select-files-btn:hover {
+  opacity: 0.9;
+}
+
+.upload-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.upload-footer p {
+  margin-bottom: 4px;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  max-width: 400px;
+  height: 8px;
+  background-color: #303030;
+  border-radius: 4px;
+  margin: 16px 0;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: #3ea6ff;
+  transition: width 0.2s ease-out;
+}
+
+.progress-text {
+  font-size: 16px;
+  font-weight: 500;
+  color: #aaaaaa;
+}
+
+.upload-success, .upload-error, .upload-progress-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
