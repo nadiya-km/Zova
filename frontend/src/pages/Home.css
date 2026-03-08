@@ -1,46 +1,46 @@
 .home-page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
 .category-scroll {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+	display: flex;
+	gap: 12px;
+	overflow-x: auto;
+	padding-bottom: 8px;
+	margin-bottom: 8px;
 }
 
 .category-scroll::-webkit-scrollbar {
-  height: 4px;
+	height: 4px;
 }
 
 .category-scroll::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 4px;
+	background: transparent;
+	border-radius: 4px;
 }
 
 .category-scroll:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+	background: rgba(255, 255, 255, 0.2);
 }
 
 .category-btn {
-  background-color: var(--hover-bg);
-  color: var(--text-color);
-  padding: 6px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all 0.2s;
+	background-color: var(--hover-bg);
+	color: var(--text-color);
+	padding: 6px 16px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: all 0.2s;
 }
 
 .category-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
+	background-color: rgba(255, 255, 255, 0.2);
 }
 
 .category-btn.active {
-  background-color: var(--text-color);
-  color: var(--bg-color);
+	background-color: var(--text-color);
+	color: var(--bg-color);
 }

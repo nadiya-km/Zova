@@ -16,11 +16,14 @@ const videoSchema =new mongoose.Schema({
     },
     thumbnail:{
         type:String,
-        required:true,
     },
     video:{
         type:String,
-        required:true,
+    },
+    status: {
+        type: String,
+        enum: ['processing', 'ready', 'failed'],
+        default: 'processing',
     },
     duration: {
         type: Number,

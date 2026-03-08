@@ -9,6 +9,9 @@ const userSchema = new mongoose.Schema(
         dp: {
             type: String,
         },
+		banner: {
+			type: String,
+		},
 		email: {
 			type: String,
 			required: true,

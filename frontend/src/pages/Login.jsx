@@ -28,8 +28,6 @@ const Login = ({ isOpen, onClose, setUser }) => {
                 token: credentialResponse.credential,
               });
 
-              console.log("Backend response:", res.data);
-
               localStorage.setItem("token", res.data.token);
               localStorage.setItem("user", JSON.stringify(res.data.user));
 
@@ -41,7 +39,7 @@ const Login = ({ isOpen, onClose, setUser }) => {
             }
           }}
           onError={() => {
-            console.log("Login Failed");
+            // Error handling
           }}
         />
 

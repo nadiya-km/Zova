@@ -13,6 +13,9 @@ app.use(cors({
 	credentials: true,
 }));
 
+// Initialize workers
+require('./workers/videoWorker');
+
 app.use(express.json());
 
 // Basic test route

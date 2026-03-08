@@ -6,18 +6,28 @@ import './Upload.css';
 
 const Upload = () => {
   const [file, setFile] = useState(null);
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('General');
+  
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
 
   const fileInputRef = useRef(null);
+  const thumbnailInputRef = useRef(null);
 
   const handleFileClick = () => {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = async (e) => {
+  const handleThumbnailClick = () => {
+    thumbnailInputRef.current?.click();
+  };
+
+  const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
 
@@ -27,28 +37,57 @@ const Upload = () => {
     }
 
     setFile(selectedFile);
+    setTitle(selectedFile.name.replace(/\.[^/.]+$/, "")); // remove extension as default title
     setError(null);
     setSuccess(false);
+  };
+
+  const handleThumbnailChange = (e) => {
+    const selectedThumb = e.target.files[0];
+    if (!selectedThumb) return;
+    
+    if (!selectedThumb.type.startsWith('image/')) {
+       setError('Please select a valid image file for the thumbnail.');
+       return;
+    }
+    setThumbnailFile(selectedThumb);
+  };
+
+  const handleUploadSubmit = async (e) => {
+    e.preventDefault();
+    if (!file) return;
+
+    setError(null);
     setProgress(0);
     setUploading(true);
 
     try {
-      // Get logged-in user from localStorage (set during Google login)
       const user = JSON.parse(localStorage.getItem("user"));
       if (!user || !user._id) {
-        setError("You must be logged in to upload videos.");
-        setUploading(false);
-        return;
+        throw new Error("You must be logged in to upload videos.");
       }
 
-      // Step 1: Get pre-signed URL from backend
-      const { data } = await api.get(`/upload/secure-url?filename=${encodeURIComponent(selectedFile.name)}&contentType=${encodeURIComponent(selectedFile.type)}`);
+      let finalThumbnailKey = "";
+
+      // Step 1: Upload custom thumbnail if provided
+      if (thumbnailFile) {
+         const thumbRes = await api.get(`/upload/secure-image-url?filename=${encodeURIComponent(thumbnailFile.name)}&contentType=${encodeURIComponent(thumbnailFile.type)}`);
+         const { uploadUrl: thumbUploadUrl, fileKey: thumbKey } = thumbRes.data;
+         
+         await axios.put(thumbUploadUrl, thumbnailFile, {
+            headers: { 'Content-Type': thumbnailFile.type }
+         });
+         finalThumbnailKey = thumbKey;
+      }
+
+      // Step 2: Get pre-signed URL for video
+      const { data } = await api.get(`/upload/secure-url?filename=${encodeURIComponent(file.name)}&contentType=${encodeURIComponent(file.type)}`);
       const { uploadUrl, fileKey } = data;
 
-      // Step 2: Upload to Cloudflare R2 directly
-      await axios.put(uploadUrl, selectedFile, {
+      // Step 3: Upload video to Cloudflare R2
+      await axios.put(uploadUrl, file, {
         headers: {
-          'Content-Type': selectedFile.type,
+          'Content-Type': file.type,
         },
         onUploadProgress: (progressEvent) => {
           const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -56,25 +95,28 @@ const Upload = () => {
         },
       });
 
-      // Step 3: Save video metadata to backend
+      // Step 4: Save video metadata to backend
       await api.post('/upload/processing', {
-        title: selectedFile.name,
-        owner: user._id,    // now defined
-        video: fileKey,     // R2 object key
-        description: "",    // optional
-        thumbnail: "",      // optional
-        duration: 0,        // optional, can calculate later
-        tags: [],           // optional
-        category: "General",
+        title: title || file.name,
+        owner: user._id,    
+        video: fileKey,     
+        description,    
+        thumbnail: finalThumbnailKey, // Custom or blank (ffmpeg will fallback eventually)
+        category,
+        tags: [],
       });
 
       setSuccess(true);
+      
+      // Reset form
+      setFile(null);
+      setThumbnailFile(null);
+      setTitle('');
+      setDescription('');
     } catch (err) {
       console.error(err);
       if (err.response) {
-        setError(`Upload Failed: ${err.response.status} - ${err.response.data?.message || err.response.statusText}`);
-      } else if (err.request) {
-        setError("Upload Failed: Network error or CORS blocked.");
+        setError(`Upload Failed: ${err.response.data?.message || err.response.statusText}`);
       } else {
         setError(`Upload Failed: ${err.message}`);
       }
@@ -96,6 +138,13 @@ const Upload = () => {
             accept="video/*"
             style={{ display: 'none' }}
           />
+          <input 
+            type="file"
+            ref={thumbnailInputRef}
+            onChange={handleThumbnailChange}
+            accept="image/*"
+            style={{ display: 'none' }}
+          />
 
           {success ? (
             <div className="upload-success">
@@ -104,10 +153,11 @@ const Upload = () => {
               <p>Your video is safely stored in the cloud.</p>
               <button className="select-files-btn mt-4" onClick={() => setSuccess(false)}>Upload Another</button>
             </div>
-          ) : error ? (
+          ) : error && !file ? (
+             // Initial select error state (before picking valid file)
             <div className="upload-error">
               <AlertCircle size={64} color="#ff4e4e" className="mb-4" />
-              <h2>Upload Failed</h2>
+              <h2>Error</h2>
               <p>{error}</p>
               <button className="select-files-btn mt-4" onClick={() => setError(null)}>Try Again</button>
             </div>
@@ -119,7 +169,66 @@ const Upload = () => {
               </div>
               <p className="progress-text">{progress}%</p>
             </div>
+          ) : file ? (
+             // Metadata Form
+             <form className="video-metadata-form" onSubmit={handleUploadSubmit}>
+               {error && <div className="form-error"><AlertCircle size={16}/> {error}</div>}
+               
+               <div className="form-group">
+                 <label>Title (required)</label>
+                 <input 
+                    type="text" 
+                    value={title} 
+                    onChange={(e) => setTitle(e.target.value)} 
+                    required 
+                    placeholder="Add a title that describes your video"
+                 />
+               </div>
+
+               <div className="form-group">
+                 <label>Description</label>
+                 <textarea 
+                    value={description} 
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Tell viewers about your video"
+                    rows="4"
+                 />
+               </div>
+
+               <div className="form-row">
+                 <div className="form-group">
+                   <label>Custom Thumbnail</label>
+                   <div className="thumbnail-upload" onClick={handleThumbnailClick}>
+                      {thumbnailFile ? (
+                         <div className="thumb-preview">
+                            <CheckCircle size={20} color="#4caf50" />
+                            <span>{thumbnailFile.name}</span>
+                         </div>
+                      ) : (
+                         <span>Select Image</span>
+                      )}
+                   </div>
+                 </div>
+
+                 <div className="form-group">
+                   <label>Category</label>
+                   <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                     <option>General</option>
+                     <option>Gaming</option>
+                     <option>Music</option>
+                     <option>Education</option>
+                     <option>Entertainment</option>
+                   </select>
+                 </div>
+               </div>
+
+               <div className="form-actions">
+                  <button type="button" className="cancel-btn" onClick={() => setFile(null)}>Cancel</button>
+                  <button type="submit" className="select-files-btn">Upload</button>
+               </div>
+             </form>
           ) : (
+             // Initial Select File State
             <>
               <div className="dropzone-icon-container">
                 <UploadCloud size={64} color="#aaaaaa" />

@@ -7,7 +7,6 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 exports.login = async (req, res) => {
   try {
     const { token } = req.body;
-    console.log("Received token:", token);  
     if (!token) {
       return res.status(400).json({ message: "Token missing" });
     }
@@ -19,7 +18,6 @@ exports.login = async (req, res) => {
     
 
     const payload = ticket.getPayload();   
-    // console.log("Payload received:", payload)
     const { sub, name, email, picture } = payload;
 
     let user = await User.findOne({ googleId: sub });
@@ -31,8 +29,6 @@ exports.login = async (req, res) => {
         email,
         dp:picture,
     })
-
-    //   console.log("New user created:", user);
     }
 
     const appToken = jwt.sign(
