@@ -36,10 +36,8 @@ const signIfKey = async (maybeKey) => {
 	const key = extractR2Key(maybeKey);
 	if (!key || typeof key !== 'string') return '';
 
-	// If we couldn't extract a key and it's already a URL, just return it
 	if (key.startsWith('http://') || key.startsWith('https://')) return key;
 
-	// Treat as R2 object key
 	return await getSignedUrl(
 		r2,
 		new GetObjectCommand({
@@ -50,7 +48,7 @@ const signIfKey = async (maybeKey) => {
 	);
 };
 
-// GET all videos
+// GET all vdo
 router.get('/', async (req, res) => {
 	try {
 		const { limit, exclude } = req.query;
@@ -84,14 +82,10 @@ router.get('/', async (req, res) => {
 	}
 });
 
-// HLS proxy (playlist + segments) – use query param for path to avoid wildcard route issues
-
 router.get('/:id/hls{/*splat}', proxyHls);
 
-// GET signed (streamable) URLs for a single video
 router.get('/:id/signed', getVideoSignedUrls);
 
-// GET single video by ID
 router.get('/:id', async (req, res) => {
 	try {
 		const video = await Video.findById(req.params.id).populate('owner', 'name dp');

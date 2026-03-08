@@ -14,16 +14,15 @@ const Video = require('../models/Video');
 const extractR2Key = (value) => {
 	if (!value || typeof value !== 'string') return '';
 
-	// If it's already a key we store (preferred)
+	// If it's already a key we store 
 	if (value.startsWith('processed-videos/')) return value;
 
-	// If a full URL was stored, extract the object key from the path
+	//full URL was stored, extract the object key from the path
 	if (value.startsWith('http://') || value.startsWith('https://')) {
 		try {
 			const u = new URL(value);
-			let p = u.pathname.replace(/^\/+/, ''); // remove leading slashes
+			let p = u.pathname.replace(/^\/+/, ''); 
 
-			// Cloudflare R2 path-style: /<bucket>/<key>
 			const bucket = process.env.R2_BUCKET_NAME;
 			if (bucket && p.startsWith(`${bucket}/`)) {
 				p = p.slice(bucket.length + 1);
@@ -31,7 +30,6 @@ const extractR2Key = (value) => {
 
 			return p;
 		} catch {
-			// If URL parsing fails, return original string
 			return value;
 		}
 	}

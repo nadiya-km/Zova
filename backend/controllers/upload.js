@@ -28,7 +28,7 @@ exports.getSecureUploadUrl = async (req, res) => {
   }
 };
 
-// Generate pre-signed URL for direct image upload to Cloudflare R2 (DPs, banners, thumbnails)
+// Generate pre-signed URL for direct image upload to Cloudflare R2 
 exports.getSecureImageUrl = async (req, res) => {
   try {
     const { filename, contentType } = req.query;
@@ -37,7 +37,7 @@ exports.getSecureImageUrl = async (req, res) => {
 
     const uniqueId = crypto.randomBytes(16).toString("hex");
     const extension = filename.split(".").pop();
-    const fileKey = `images/${uniqueId}.${extension}`; // Different folder for static images
+    const fileKey = `images/${uniqueId}.${extension}`; 
 
     const command = new PutObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME,
@@ -46,9 +46,6 @@ exports.getSecureImageUrl = async (req, res) => {
     });
 
     const signedUrl = await getSignedUrl(r2, command, { expiresIn: 3600 });
-    
-    // Instead of just giving the key, give the public URL since images don't need 'processing'
-    // Assuming the R2 bucket is public, or we fetch them using signed URLs later.
     res.json({ uploadUrl: signedUrl, fileKey });
   } catch (err) {
     console.error("PRESIGNED IMAGE URL ERROR:", err);

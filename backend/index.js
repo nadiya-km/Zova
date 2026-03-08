@@ -9,7 +9,7 @@ connectDB();
 
 // CORS config
 app.use(cors({
-	origin: 'http://localhost:5173', // React frontend
+	origin: 'http://localhost:5173',
 	credentials: true,
 }));
 
@@ -35,6 +35,7 @@ const videoRoutes = require('./routes/videos');
 app.use('/api/videos', videoRoutes);
 const channelRoutes = require('./routes/channel');
 app.use('/api/channels', channelRoutes);
+
 // Start server
 app.listen(port, () => {
 	console.log(`App is running on port ${port}`);
